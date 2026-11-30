@@ -1,0 +1,21 @@
+name: laravel-tests
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+      - run: composer create-project laravel/laravel /tmp/app --no-interaction
+      - run: |
+          rm -rf .git .github README.md
+          cp -r . /tmp/app/
+          cd /tmp/app
+          sed -i "s#        web: __DIR__.'/../routes/web.php',#        web: __DIR__.'/../routes/web.php',\n        api: __DIR__.'/../routes/api.php',#" bootstrap/app.php
+          rm -f tests/Feature/ExampleTest.php tests/Unit/ExampleTest.php
+          php artisan test
